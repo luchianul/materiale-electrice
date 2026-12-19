@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Materiale electrice</title>
+<script src="jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#1b1f24; --muted:#6b7280; --line:#e5e7eb;
+    --accent:#f59e0b; --accent-ink:#1b1f24; --dark:#1f2937; --danger:#dc2626; --ok:#059669;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111418; --card:#1b1f25; --ink:#eef0f3; --muted:#9aa3ae; --line:#2b313a; --dark:#0b0d10; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  input{font:inherit;color:inherit}
+  header{position:sticky;top:0;z-index:5;background:var(--dark);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+  header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .back{font-size:22px;padding:2px 8px;color:#fff}
+  .lang{display:flex;border:1px solid #4b5563;border-radius:8px;overflow:hidden}
+  .lang button{padding:5px 10px;font-size:13px;font-weight:600;color:#cbd5e1}
+  .lang button.on{background:var(--accent);color:var(--accent-ink)}
+  main{max-width:640px;margin:0 auto;padding:14px 12px 110px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .muted{color:var(--muted);font-size:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:12px;font-weight:600}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{border:1px solid var(--line);background:var(--card)}
+  .btn.danger{color:var(--danger)}
+  .btn.block{width:100%}
+  .row{display:flex;align-items:center;gap:10px}
+  .proj{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+  .proj .name{font-weight:600;font-size:17px}
+  .chev{margin-left:auto;color:var(--muted);font-size:20px}
+  .room-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+  .room-head .name{font-weight:700;font-size:17px;flex:1}
+  .badge{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--muted)}
+  .group-t{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}
+  .item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .item .lbl{flex:1;font-size:15px}
+  .stepper{display:flex;align-items:center;gap:4px}
+  .stepper button{width:42px;height:42px;border-radius:10px;font-size:22px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+  .stepper button.plus{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .stepper input{width:48px;height:42px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:17px}
+  .stepper input.zero{color:var(--muted);font-weight:400}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .bar .in{max-width:640px;margin:0 auto;display:flex;gap:8px}
+  .bar .btn{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .chip{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px}
+  .field{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:6px 0}
+  table{width:100%;border-collapse:collapse}
+  td{padding:9px 4px;border-bottom:1px solid var(--line)}
+  td.q{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;width:70px}
+  tr.sum td{border-bottom:0;font-weight:700}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .modal h3{margin:0 0 8px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90%}
+  .empty{text-align:center;padding:30px 10px;color:var(--muted)}
+  .mini{font-size:13px;padding:6px 10px}
+  .icw{display:inline-flex;width:36px;justify-content:center;color:var(--muted);vertical-align:middle;margin-right:4px}
+  .ic{display:block}
+  .tag{font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--muted)}
+  .lbl.own{cursor:pointer}
+  .item.auto .lbl{color:var(--muted)}
+  .sync{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="back" hidden>‹</button>
+  <h1 id="title"></h1>
+  <div class="lang"><button data-l="ro">RO</button><button data-l="fr">FR</button></div>
+</header>
+<main id="app"></main>
+<div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
+<div id="layer"></div>
+
+<script>
+// ---------- texts ----------
+const T = {
+  ro:{
+    app:"Materiale electrice", projects:"Lucrări", newProject:"+ Lucrare nouă", projName:"Numele lucrării (ex: Casa Popescu)",
+    noProjects:"Nicio lucrare încă. Apasă pe „Lucrare nouă” ca să începi.", rooms:"camere", room:"cameră",
+    addRoom:"+ Adaugă cameră", roomName:"Numele camerei", total:"Total", pdf:"Salvează PDF", add:"Adaugă", cancel:"Anulează",
+    save:"Salvează", del:"Șterge", rename:"Redenumește", delRoomQ:"Ștergi camera", delProjQ:"Ștergi lucrarea",
+    noRooms:"Nicio cameră încă. Adaugă prima cameră.", gDevices:"Prize și întrerupătoare", gFrames:"Rame", gOther:"Alte materiale", gAuto:"Manete și capace", autoNote:"auto",
+    customAdd:"+ Material propriu", frameAdd:"+ Ramă", frameTitle:"Ramă nouă", places:"Locuri", horiz:"Orizontală", vert:"Verticală", exists:"Există deja în listă", customName:"Numele materialului (ex: Doză)", material:"Material", qty:"Buc.",
+    totalAll:"Materiale", perRoom:"Pe camere", listTitle:"Listă materiale", date:"Data", nothing:"Nimic numărat încă.",
+    pdfOk:"PDF salvat", pdfNo:"Salvarea nu e disponibilă aici. Deschide aplicația direct din link.", copy:"Copiază lista", copied:"Listă copiată",
+    pieces:"buc.", checkUpd:"Verifică actualizări", checking:"Se verifică…", dup:"Duplică", synced:"Salvat în contul tău", local:"Salvat doar pe acest telefon", items:"bucăți",
+    presets:["Bucătărie","Living","Dormitor","Dormitor 2","Baie","Hol","Birou","Debara","Garaj","Exterior"]
+  },
+  fr:{
+    app:"Matériel électrique", projects:"Chantiers", newProject:"+ Nouveau chantier", projName:"Nom du chantier (ex : Maison Dupont)",
+    noProjects:"Aucun chantier. Appuie sur « Nouveau chantier » pour commencer.", rooms:"pièces", room:"pièce",
+    addRoom:"+ Ajouter une pièce", roomName:"Nom de la pièce", total:"Total", pdf:"Enregistrer PDF", add:"Ajouter", cancel:"Annuler",
+    save:"Enregistrer", del:"Supprimer", rename:"Renommer", delRoomQ:"Supprimer la pièce", delProjQ:"Supprimer le chantier",
+    noRooms:"Aucune pièce. Ajoute la première pièce.", gDevices:"Prises et interrupteurs", gFrames:"Plaques", gOther:"Autre matériel", gAuto:"Manettes et enjoliveurs", autoNote:"auto",
+    customAdd:"+ Matériel perso", frameAdd:"+ Plaque", frameTitle:"Nouvelle plaque", places:"Postes", horiz:"Horizontale", vert:"Verticale", exists:"Déjà dans la liste", customName:"Nom du matériel (ex : Boîte d'encastrement)", material:"Matériel", qty:"Qté",
+    totalAll:"Matériel", perRoom:"Par pièce", listTitle:"Liste de matériel", date:"Date", nothing:"Rien de compté pour l'instant.",
+    pdfOk:"PDF enregistré", pdfNo:"Enregistrement indisponible ici. Ouvre l'application depuis le lien.", copy:"Copier la liste", copied:"Liste copiée",
+    pieces:"pcs", checkUpd:"Vérifier les mises à jour", checking:"Vérification…", dup:"Dupliquer", synced:"Enregistré dans ton compte", local:"Enregistré seulement sur ce téléphone", items:"pièces",
+    presets:["Cuisine","Salon","Chambre","Chambre 2","Salle de bain","Hall","Bureau","Débarras","Garage","Extérieur"]
+  }
+};
+// icons drawn like on the paper list
+const sq=(inner,w=22,h=22)=>`<svg class="ic" viewBox="0 0 ${w+4} ${h+4}" width="${w+4}" height="${h+4}"><rect x="2" y="2" width="${w}" height="${h}" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>${inner||""}</svg>`;
+const ICON = {
+  priza: `<svg class="ic" viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="currentColor"/><circle cx="16.5" cy="13" r="1.6" fill="currentColor"/></svg>`,
+  rj45:  sq(`<text x="13" y="17.5" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Rj</text>`),
+  tv:    sq(`<text x="13" y="17.5" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">CT</text>`),
+  intr1: sq(`<text x="13" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">b</text>`),
+  intr2: sq(`<text x="13" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">bb</text>`),
+  capac: `<svg class="ic" viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="10" fill="currentColor" opacity=".25"/><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
+  man1:  sq(`<rect x="8" y="6" width="10" height="14" rx="2" fill="currentColor" opacity=".35"/>`),
+  man2:  sq(`<rect x="5" y="6" width="7" height="14" rx="2" fill="currentColor" opacity=".35"/><rect x="14" y="6" width="7" height="14" rx="2" fill="currentColor" opacity=".35"/>`),
+  manv1: sq(`<rect x="8" y="6" width="10" height="14" rx="2" fill="currentColor" opacity=".35"/><circle cx="13" cy="10" r="2" fill="#f59e0b"/>`),
+  manv2: sq(`<rect x="5" y="6" width="7" height="14" rx="2" fill="currentColor" opacity=".35"/><rect x="14" y="6" width="7" height="14" rx="2" fill="currentColor" opacity=".35"/><circle cx="8.5" cy="10" r="1.7" fill="#f59e0b"/><circle cx="17.5" cy="10" r="1.7" fill="#f59e0b"/>`),
+  rama1: sq(""),
+  rama2h:sq(`<line x1="17" y1="2" x2="17" y2="16" stroke="currentColor" stroke-width="2"/>`,30,14),
+  rama2v:sq(`<line x1="2" y1="17" x2="16" y2="17" stroke="currentColor" stroke-width="2"/>`,14,30),
+};
+function frameSvg(n,o){
+  const c=Math.min(14,34/n), L=c*n, w=o==="v"?c:L, h=o==="v"?L:c;
+  let lines="";
+  for(let i=1;i<n;i++){ const d=2+c*i; lines+= o==="v" ? `<line x1="2" y1="${d}" x2="${2+w}" y2="${d}" stroke="currentColor" stroke-width="2"/>` : `<line x1="${d}" y1="2" x2="${d}" y2="${2+h}" stroke="currentColor" stroke-width="2"/>`; }
+  return sq(lines,w,h);
+}
+ICON.rama3=frameSvg(3,"h"); ICON.rama4=frameSvg(4,"h");
+function frameName(n,o,lang){
+  if(lang==="fr") return n===1?"Plaque simple":`Plaque ${n===2?"double":n===3?"triple":n+" postes"} ${o==="v"?"verticale":"horizontale"}`;
+  const base=n===1?"Ramă simplă":n===2?"Ramă dublă":n===3?"Ramă triplă":`Ramă cu ${n}`;
+  return n===1?base:`${base} ${o==="v"?"verticală":"orizontală"}`;
+}
+const BUILTIN_FRAME={"1h":"rama1","1v":"rama1","2h":"rama2h","2v":"rama2v","3h":"rama3","4h":"rama4"};
+const ITEMS = [
+  {k:"priza",  g:"gDevices", ro:"Priză",                 fr:"Prise"},
+  {k:"rj45",   g:"gDevices", ro:"Priză internet (RJ45)", fr:"Prise réseau (RJ45)"},
+  {k:"tv",     g:"gDevices", ro:"CT",                    fr:"CT"},
+  {k:"intr1",  g:"gDevices", ro:"Întrerupător simplu",   fr:"Interrupteur simple"},
+  {k:"intr2",  g:"gDevices", ro:"Întrerupător dublu",    fr:"Interrupteur double"},
+  {k:"capac",  g:"gAuto", from:"priza", ro:"Capac priză",          fr:"Enjoliveur prise"},
+  {k:"man1",   g:"gAuto", from:"intr1", ro:"Manetă simplă",        fr:"Manette simple"},
+  {k:"man2",   g:"gAuto", from:"intr2", ro:"Manetă dublă",         fr:"Manette double"},
+  {k:"manv1",  g:"gAuto", ro:"Manetă cu led",        fr:"Manette avec voyant"},
+  {k:"manv2",  g:"gAuto", ro:"Manetă dublă cu led",  fr:"Manette double avec voyant"},
+  {k:"rama1",  g:"gFrames",  ro:"Ramă simplă",           fr:"Plaque simple"},
+  {k:"rama2h", g:"gFrames",  ro:"Ramă dublă orizontală", fr:"Plaque double horizontale"},
+  {k:"rama2v", g:"gFrames",  ro:"Ramă dublă verticală",  fr:"Plaque double verticale"},
+  {k:"rama3",  g:"gFrames",  ro:"Ramă triplă orizontală", fr:"Plaque triple horizontale"},
+  {k:"rama4",  g:"gFrames",  ro:"Ramă cu 4 orizontală",  fr:"Plaque 4 postes horizontale"},
+];
+const AUTO = Object.fromEntries(ITEMS.filter(i=>i.from).map(i=>[i.k,i.from]));
+// effective quantity in a room: auto items = source count + manual correction
+function eff(r,k){
+  const c=r.counts||{};
+  if(AUTO[k]) return Math.max(0,(+c[AUTO[k]]||0)+(+((r.adj||{})[k])||0));
+  return +c[k]||0;
+}
+function migrate(st){
+  for(const p of st.projects||[]) for(const r of p.rooms||[]){
+    const c=r.counts=r.counts||{}; r.adj=r.adj||{};
+    if(c.rama2!=null){ c.rama2h=(c.rama2h||0)+c.rama2; delete c.rama2; }
+    if(c.capac!=null){ const d=c.capac-(c.priza||0); if(d) r.adj.capac=d; delete c.capac; }
+  }
+  return st;
+}
+
+// ---------- state ----------
+const LS = "materiale_v1";
+let S = {lang:"ro", projects:[]};
+let view = {name:"home", pid:null};
+let openRoom = null;
+let db = null, docRef = null, synced = false;
+
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+const t = k => T[S.lang][k];
+const proj = () => S.projects.find(p=>p.id===view.pid);
+
+try { const raw = localStorage.getItem(LS); if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.projects)) S = migrate(d); } } catch(e){}
+
+let saveTimer=null, writing=false, dirty=false;
+function persist(){
+  try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){}
+  if(!docRef) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 800);
+}
+async function flush(){
+  if(!docRef) return;
+  if(writing){ dirty=true; return; }
+  writing=true;
+  try{ await docRef.set({data: JSON.stringify(S), at: Date.now()}); }catch(e){}
+  writing=false;
+  if(dirty){ dirty=false; flush(); }
+}
+
+// cloud sync (per-user, private)
+(async()=>{
+  try{
+    if(!window.claude || !claude.use) return;
+    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if(!d || !u) return;
+    const id = await u.id();
+    if(!id) return;
+    db = d;
+    const ref = db.doc("data/users/"+id+"/state");
+    const snap = await ref.get();
+    if(snap.exists){
+      const body = snap.data();
+      try{
+        const remote = JSON.parse(body.data);
+        if(remote && Array.isArray(remote.projects)){
+          // keep remote unless local has projects remote lacks (first run on device)
+          const ids = new Set(remote.projects.map(p=>p.id));
+          for(const p of S.projects) if(!ids.has(p.id)) remote.projects.push(p);
+          remote.lang = S.lang;
+          S = migrate(remote);
+        }
+      }catch(e){}
+    }
+    docRef = ref; synced = true;
+    persist(); render();
+  }catch(e){}
+})();
+
+// ---------- helpers ----------
+function itemsOf(p){ return ITEMS.map(i=>({k:i.k,g:i.g,name:i[S.lang],auto:!!i.from}))
+  .concat((p.frames||[]).map(f=>({k:f.id,g:"gFrames",name:frameName(f.n,f.o,S.lang),frame:f})))
+  .concat((p.custom||[]).map(c=>({k:c.id,g:"gOther",name:c.name,custom:true}))); }
+function iconFor(i){ return i.frame?frameSvg(i.frame.n,i.frame.o):(ICON[i.k]||""); }
+function roomKeys(r){ return [...new Set(Object.keys(r.counts||{}).concat(Object.keys(AUTO)))]; }
+function roomTotal(r){ return roomKeys(r).reduce((a,k)=>a+eff(r,k),0); }
+function totals(p){
+  const tot={}; for(const r of p.rooms) for(const k of roomKeys(r)) tot[k]=(tot[k]||0)+eff(r,k);
+  return tot;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const el=document.createElement("div"); el.className="toast"; el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),2200); }
+function fmtDate(d){ const x=new Date(d); return x.toLocaleDateString(S.lang==="fr"?"fr-BE":"ro-RO"); }
+
+function modal(html, onReady){
+  const L=document.getElementById("layer");
+  L.innerHTML=`<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  const bg=L.firstChild;
+  bg.addEventListener("click",e=>{ if(e.target===bg) close(); });
+  function close(){ L.innerHTML=""; }
+  onReady && onReady(bg.firstChild, close);
+}
+function askText(title, placeholder, initial, chips, cb){
+  modal(`<h3>${esc(title)}</h3>
+    ${chips?`<div class="chips">${chips.map(c=>`<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
+    <input class="field" id="q" placeholder="${esc(placeholder)}" value="${esc(initial||"")}">
+    <div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" id="c">${t("cancel")}</button><button class="btn primary" style="flex:1" id="o">${t("save")}</button></div>`,
+  (m,close)=>{
+    const q=m.querySelector("#q");
+    if(!chips) setTimeout(()=>q.focus(),50);
+    m.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ close(); cb(b.dataset.c); });
+    m.querySelector("#c").onclick=close;
+    const ok=()=>{ const v=q.value.trim(); if(!v){q.focus();return;} close(); cb(v); };
+    m.querySelector("#o").onclick=ok;
+    q.addEventListener("keydown",e=>{ if(e.key==="Enter") ok(); });
+  });
+}
+function askConfirm(msg, cb){
+  modal(`<h3>${esc(msg)}?</h3><div class="row" style="margin-top:14px"><button class="btn ghost" style="flex:1" id="c">${t("cancel")}</button><button class="btn primary" style="flex:1;background:var(--danger);color:#fff" id="o">${t("del")}</button></div>`,
+  (m,close)=>{ m.querySelector("#c").onclick=close; m.querySelector("#o").onclick=()=>{close();cb();}; });
+}
+function menu(options){
+  modal(options.map((o,i)=>`<button class="btn block ${o.danger?"danger":"ghost"}" style="margin-bottom:8px" data-i="${i}">${esc(o.label)}</button>`).join("")+
+    `<button class="btn block" id="c">${t("cancel")}</button>`,
+  (m,close)=>{ m.querySelector("#c").onclick=close; m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{close();options[+b.dataset.i].fn();}); });
+}
+
+function frameBuilder(p){
+  let n=3, o="v";
+  modal(`<h3>${t("frameTitle")}</h3>
+    <div id="fbPrev" style="display:flex;align-items:center;gap:14px;min-height:60px;margin:6px 0 12px"></div>
+    <div class="item"><span class="lbl">${t("places")}</span><div class="stepper"><button id="fbM">−</button><input id="fbN" readonly value="3"><button class="plus" id="fbP">+</button></div></div>
+    <div class="row" style="gap:8px;margin:12px 0"><button class="btn ghost" style="flex:1" data-o="h">${t("horiz")}</button><button class="btn ghost" style="flex:1" data-o="v">${t("vert")}</button></div>
+    <div class="row"><button class="btn ghost" style="flex:1" id="c">${t("cancel")}</button><button class="btn primary" style="flex:1" id="ok">${t("add")}</button></div>`,
+  (m,close)=>{
+    const upd=()=>{
+      m.querySelector("#fbN").value=n;
+      m.querySelector("#fbPrev").innerHTML=`<span style="transform:scale(1.6);transform-origin:left center;display:inline-block;width:60px">${frameSvg(n,o)}</span><b>${esc(frameName(n,o,S.lang))}</b>`;
+      m.querySelectorAll("[data-o]").forEach(b=>{ const on=b.dataset.o===o; b.style.background=on?"var(--accent)":""; b.style.borderColor=on?"var(--accent)":""; b.style.color=on?"var(--accent-ink)":""; b.disabled=n===1; b.style.opacity=n===1?.4:1; });
+    };
+    m.querySelector("#fbM").onclick=()=>{ n=Math.max(1,n-1); upd(); };
+    m.querySelector("#fbP").onclick=()=>{ n=Math.min(8,n+1); upd(); };
+    m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ o=b.dataset.o; upd(); });
+    m.querySelector("#c").onclick=close;
+    m.querySelector("#ok").onclick=()=>{
+      const oo=n===1?"h":o, id="f_"+n+oo;
+      close();
+      if(BUILTIN_FRAME[n+oo] || (p.frames||[]).some(f=>f.id===id)){ toast(t("exists")); return; }
+      p.frames=p.frames||[]; p.frames.push({id,n,o:oo}); persist(); render();
+      setTimeout(()=>{ const el=app.querySelector(`input[data-k="${id}"]`); if(el){ el.scrollIntoView({block:"center",behavior:"smooth"}); el.focus(); } },60);
+    };
+    upd();
+  });
+}
+
+// ---------- render ----------
+const app=document.getElementById("app"), bar=document.getElementById("bar"), barIn=document.getElementById("barIn");
+function setLangButtons(){ document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===S.lang)); document.documentElement.lang=S.lang; }
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ S.lang=b.dataset.l; persist(); render(); });
+document.getElementById("back").onclick=()=>{ if(view.name==="total") view={name:"project",pid:view.pid}; else view={name:"home",pid:null}; render(); };
+
+function render(){
+  setLangButtons();
+  const back=document.getElementById("back"), title=document.getElementById("title");
+  if(view.name!=="home" && !proj()) view={name:"home",pid:null};
+  back.hidden = view.name==="home";
+  if(view.name==="home"){ title.textContent=t("app"); renderHome(); }
+  else if(view.name==="project"){ title.textContent=proj().name; renderProject(); }
+  else { title.textContent=t("total")+" · "+proj().name; renderTotal(); }
+}
+
+function renderHome(){
+  let h=`<div class="group-t">${t("projects")}</div>`;
+  if(!S.projects.length) h+=`<div class="card empty">${t("noProjects")}</div>`;
+  for(const p of [...S.projects].sort((a,b)=>b.date-a.date)){
+    const n=p.rooms.length, tot=p.rooms.reduce((a,r)=>a+roomTotal(r),0);
+    h+=`<div class="card"><div class="row"><button class="proj" data-open="${p.id}"><div><div class="name">${esc(p.name)}</div>
+      <div class="muted">${n} ${n===1?t("room"):t("rooms")} · ${tot} ${t("items")} · ${fmtDate(p.date)}</div></div></button>
+      <button class="btn mini ghost" data-more="${p.id}">⋯</button></div></div>`;
+  }
+  h+=`<div class="sync">${synced?"☁︎ "+t("synced"):t("local")}</div>`;
+  if(window.AndroidApp && AndroidApp.checkUpdate) h+=`<div class="sync"><button class="btn mini ghost" id="chkUpd">⟳ ${t("checkUpd")}</button></div>`;
+  app.innerHTML=h;
+  bar.hidden=false;
+  barIn.innerHTML=`<button class="btn primary" id="np">${t("newProject")}</button>`;
+  document.getElementById("np").onclick=()=>askText(t("newProject").replace("+ ",""), t("projName"), "", null, name=>{
+    const p={id:uid(),name,date:Date.now(),rooms:[],custom:[]}; S.projects.push(p); persist(); view={name:"project",pid:p.id}; openRoom=null; render();
+  });
+  const cu=document.getElementById("chkUpd"); if(cu) cu.onclick=()=>{ try{ AndroidApp.checkUpdate(); toast(t("checking")); }catch(e){} };
+  app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ view={name:"project",pid:b.dataset.open}; openRoom=null; render(); });
+  app.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{
+    const p=S.projects.find(x=>x.id===b.dataset.more);
+    menu([
+      {label:t("rename"),fn:()=>askText(t("rename"),t("projName"),p.name,null,v=>{p.name=v;persist();render();})},
+      {label:t("dup"),fn:()=>{ const c=JSON.parse(JSON.stringify(p)); c.id=uid(); c.name=p.name+" (2)"; c.date=Date.now(); c.rooms.forEach(r=>r.id=uid()); S.projects.push(c); persist(); render(); }},
+      {label:t("del"),danger:true,fn:()=>askConfirm(t("delProjQ")+" „"+p.name+"”",()=>{S.projects=S.projects.filter(x=>x!==p);persist();render();})}
+    ]);
+  });
+}
+
+function stepperHTML(rid,k,v){
+  v=+v||0;
+  return `<div class="stepper"><button data-r="${rid}" data-k="${k}" data-d="-1">−</button>
+    <input inputmode="numeric" pattern="[0-9]*" class="${v?"":"zero"}" data-r="${rid}" data-k="${k}" value="${v}">
+    <button class="plus" data-r="${rid}" data-k="${k}" data-d="1">+</button></div>`;
+}
+
+function renderProject(){
+  const p=proj(), its=itemsOf(p);
+  if(openRoom===null && p.rooms.length) openRoom=p.rooms[p.rooms.length-1].id;
+  let h="";
+  if(!p.rooms.length) h+=`<div class="card empty">${t("noRooms")}</div>`;
+  for(const r of p.rooms){
+    const isOpen=openRoom===r.id;
+    h+=`<div class="card"><div class="row"><button class="room-head" data-toggle="${r.id}"><span class="name">${esc(r.name)}</span><span class="badge">${roomTotal(r)}</span><span class="chev">${isOpen?"▾":"▸"}</span></button>
+      <button class="btn mini ghost" data-rmore="${r.id}">⋯</button></div>`;
+    if(isOpen){
+      let lastG=null;
+      for(const i of its){
+        if(i.g!==lastG){ h+=`<div class="group-t">${t(i.g)}</div>`; lastG=i.g; }
+        h+=`<div class="item${i.auto?" auto":""}"><span class="icw">${iconFor(i)}</span><span class="lbl${(i.frame||i.custom)?" own":""}" ${(i.frame||i.custom)?`data-own="${i.k}"`:""}>${esc(i.name)}${(i.frame||i.custom)?' <span class="tag">⋯</span>':""}${i.auto?` <span class="tag">${t("autoNote")}</span>`:""}</span>${stepperHTML(r.id,i.k,eff(r,i.k))}</div>`;
+      }
+      h+=`<div class="row" style="margin-top:10px;gap:8px"><button class="btn mini ghost" id="addFrame">${t("frameAdd")}</button><button class="btn mini ghost" id="addCustom">${t("customAdd")}</button></div>`;
+    }
+    h+=`</div>`;
+  }
+  app.innerHTML=h;
+  bar.hidden=false;
+  barIn.innerHTML=`<button class="btn ghost" id="ar">${t("addRoom")}</button><button class="btn primary" id="tot">${t("total")} →</button>`;
+  document.getElementById("ar").onclick=()=>askText(t("addRoom").replace("+ ",""), t("roomName"), "", t("presets"), name=>{
+    let nm=name, n=2; while(p.rooms.some(r=>r.name===nm)) nm=name+" "+(n++);
+    const r={id:uid(),name:nm,counts:{}}; p.rooms.push(r); openRoom=r.id; persist(); render();
+    setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),30);
+  });
+  document.getElementById("tot").onclick=()=>{ view={name:"total",pid:p.id}; render(); window.scrollTo(0,0); };
+  const ac=document.getElementById("addCustom");
+  const af=document.getElementById("addFrame");
+  if(af) af.onclick=()=>frameBuilder(p);
+  app.querySelectorAll("[data-own]").forEach(el=>el.onclick=()=>{
+    const k=el.dataset.own, it=itemsOf(p).find(x=>x.k===k);
+    const opts=[];
+    if(it.custom) opts.push({label:t("rename"),fn:()=>askText(t("rename"),t("customName"),it.name,null,v=>{ p.custom.find(c=>c.id===k).name=v; persist(); render(); })});
+    opts.push({label:t("del"),danger:true,fn:()=>askConfirm(t("del")+" „"+it.name+"”",()=>{
+      p.custom=(p.custom||[]).filter(c=>c.id!==k); p.frames=(p.frames||[]).filter(f=>f.id!==k);
+      for(const r of p.rooms) if(r.counts) delete r.counts[k];
+      persist(); render(); })});
+    menu(opts);
+  });
+  if(ac) ac.onclick=()=>askText(t("customAdd").replace("+ ",""), t("customName"), "", null, name=>{ p.custom=p.custom||[]; p.custom.push({id:"c_"+uid(),name}); persist(); render(); });
+  app.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{ openRoom = openRoom===b.dataset.toggle?"":b.dataset.toggle; render(); });
+  app.querySelectorAll("[data-rmore]").forEach(b=>b.onclick=()=>{
+    const r=p.rooms.find(x=>x.id===b.dataset.rmore);
+    menu([
+      {label:t("rename"),fn:()=>askText(t("rename"),t("roomName"),r.name,null,v=>{r.name=v;persist();render();})},
+      {label:t("dup"),fn:()=>{ const c={id:uid(),name:r.name+" (2)",counts:{...r.counts},adj:{...(r.adj||{})}}; p.rooms.splice(p.rooms.indexOf(r)+1,0,c); openRoom=c.id; persist(); render(); }},
+      {label:t("del"),danger:true,fn:()=>askConfirm(t("delRoomQ")+" „"+r.name+"”",()=>{p.rooms=p.rooms.filter(x=>x!==r);persist();render();})}
+    ]);
+  });
+  const setVal=(rid,k,v)=>{
+    const r=p.rooms.find(x=>x.id===rid); r.counts=r.counts||{}; r.adj=r.adj||{};
+    v=Math.max(0,Math.min(9999,Math.floor(+v||0)));
+    if(AUTO[k]){ const d=v-(+r.counts[AUTO[k]]||0); if(d) r.adj[k]=d; else delete r.adj[k]; }
+    else { if(v) r.counts[k]=v; else delete r.counts[k]; }
+    p.date=Date.now(); persist();
+    const upd=key=>{ const inp=app.querySelector(`input[data-r="${rid}"][data-k="${key}"]`); if(!inp) return; const ev=eff(r,key);
+      if(document.activeElement!==inp) inp.value=ev; inp.classList.toggle("zero",!ev); };
+    upd(k); for(const [ak,src] of Object.entries(AUTO)) if(src===k) upd(ak);
+    const badge=app.querySelector(`[data-toggle="${rid}"] .badge`); if(badge) badge.textContent=roomTotal(r);
+  };
+  app.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{
+    const r=p.rooms.find(x=>x.id===b.dataset.r); setVal(b.dataset.r,b.dataset.k,eff(r,b.dataset.k)+ +b.dataset.d);
+  });
+  app.querySelectorAll("input[data-k]").forEach(inp=>{
+    inp.addEventListener("focus",()=>inp.select());
+    inp.addEventListener("input",()=>setVal(inp.dataset.r,inp.dataset.k,inp.value.replace(/\D/g,"")));
+    inp.addEventListener("blur",()=>{ const r=p.rooms.find(x=>x.id===inp.dataset.r); inp.value=eff(r,inp.dataset.k); });
+  });
+}
+
+function totalLines(p){
+  const tot=totals(p);
+  return itemsOf(p).filter(i=>tot[i.k]).map(i=>({k:i.k,name:i.name,q:tot[i.k],frame:i.frame}));
+}
+function roomLines(p,r){ return itemsOf(p).filter(i=>eff(r,i.k)).map(i=>({name:i.name,q:eff(r,i.k)})); }
+
+function renderTotal(){
+  const p=proj(), lines=totalLines(p);
+  let h=`<div class="card"><div class="group-t" style="margin-top:0">${t("totalAll")}</div>`;
+  if(!lines.length) h+=`<div class="empty">${t("nothing")}</div>`;
+  else{
+    h+=`<table>`+lines.map(l=>`<tr><td><span class="icw">${iconFor(l)}</span>${esc(l.name)}</td><td class="q">${l.q}</td></tr>`).join("")+
+      `<tr class="sum"><td>${t("total")}</td><td class="q">${lines.reduce((a,l)=>a+l.q,0)}</td></tr></table>`;
+  }
+  h+=`</div>`;
+  app.innerHTML=h;
+  bar.hidden=false;
+  barIn.innerHTML=`<button class="btn ghost" id="cp">${t("copy")}</button><button class="btn primary" id="pdf">📄 ${t("pdf")}</button>`;
+  document.getElementById("cp").onclick=async()=>{
+    try{ if(window.AndroidApp) AndroidApp.copyText(textList(p)); else await navigator.clipboard.writeText(textList(p)); toast(t("copied")); }catch(e){ toast("—"); }
+  };
+  document.getElementById("pdf").onclick=()=>savePDF(p);
+}
+
+function textList(p){
+  let s=`${t("listTitle")} – ${p.name}\n${t("date")}: ${fmtDate(Date.now())}\n\n${t("totalAll").toUpperCase()}\n`;
+  for(const l of totalLines(p)) s+=`${l.q} × ${l.name}\n`;
+  return s;
+}
+
+// ---------- PDF ----------
+function pdfSafe(s){ // Helvetica (WinAnsi) has no ă ș ț
+  return String(s).replace(/[ăĂ]/g,m=>m==="ă"?"a":"A").replace(/[șşȘŞ]/g,m=>/[șş]/.test(m)?"s":"S").replace(/[țţȚŢ]/g,m=>/[țţ]/.test(m)?"t":"T")
+    .replace(/[„”“]/g,'"').replace(/[–—]/g,"-").replace(/[^\x00-\xFF]/g,"");
+}
+function drawFrame(doc,n,o,x,y){ // centered in 10x10 cell, may extend to 14 mm long side
+  const c=Math.min(4.5,13/n), L=c*n, w=o==="v"?c:L, h=o==="v"?L:c;
+  const bx=x+5-w/2, by=y+5-h/2; doc.rect(bx,by,w,h);
+  for(let i=1;i<n;i++){ const d=c*i; if(o==="v") doc.line(bx,by+d,bx+w,by+d); else doc.line(bx+d,by,bx+d,by+h); }
+}
+function drawIcon(doc,k,x,y){ // x,y = top-left of a 10x10 mm cell
+  doc.setDrawColor(0); doc.setLineWidth(0.45); doc.setTextColor(0);
+  const box=(w,h)=>{ const bx=x+(10-w)/2, by=y+(10-h)/2; doc.rect(bx,by,w,h); return [bx,by]; };
+  const label=(txt,sz)=>{ box(8,8); doc.setFont("helvetica","bold"); doc.setFontSize(sz); doc.text(txt,x+5,y+6.3,{align:"center"}); };
+  switch(k){
+    case "priza": doc.circle(x+5,y+5,3.8); doc.setFillColor(0); doc.circle(x+3.6,y+5,0.6,"F"); doc.circle(x+6.4,y+5,0.6,"F"); break;
+    case "capac": doc.setFillColor(205); doc.circle(x+5,y+5,3.8,"FD"); break;
+    case "rj45": label("Rj",8); break;
+    case "tv": label("CT",7.5); break;
+    case "intr1": label("b",10); break;
+    case "intr2": label("bb",8.5); break;
+    case "man1": { box(8,8); doc.setFillColor(170); doc.rect(x+3.3,y+2.5,3.4,5,"F"); break; }
+    case "man2": { box(8,8); doc.setFillColor(170); doc.rect(x+1.9,y+2.5,2.7,5,"F"); doc.rect(x+5.4,y+2.5,2.7,5,"F"); break; }
+    case "manv1": { box(8,8); doc.setFillColor(170); doc.rect(x+3.3,y+2.5,3.4,5,"F"); doc.setFillColor(245,158,11); doc.circle(x+5,y+4,0.8,"F"); break; }
+    case "manv2": { box(8,8); doc.setFillColor(170); doc.rect(x+1.9,y+2.5,2.7,5,"F"); doc.rect(x+5.4,y+2.5,2.7,5,"F"); doc.setFillColor(245,158,11); doc.circle(x+3.25,y+4,0.7,"F"); doc.circle(x+6.75,y+4,0.7,"F"); break; }
+    case "rama1": box(7,7); break;
+    case "rama2h": { const [bx,by]=box(10,5); doc.line(bx+5,by,bx+5,by+5); break; }
+    case "rama2v": { const [bx,by]=box(5,10); doc.line(bx,by+5,bx+5,by+5); break; }
+    case "rama3": drawFrame(doc,3,"h",x,y); break;
+    case "rama4": drawFrame(doc,4,"h",x,y); break;
+    default: { const m=/^f_(\d+)([hv])$/.exec(k); if(m) drawFrame(doc,+m[1],m[2],x,y); }
+  }
+}
+function buildPDF(p){
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=210, M=18, R=W-M; let y=22;
+  doc.setFont("helvetica","bold"); doc.setFontSize(20); doc.text(pdfSafe(t("listTitle")),M,y); y+=8;
+  doc.setFontSize(13); doc.text(pdfSafe(p.name),M,y); y+=6;
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(110);
+  doc.text(pdfSafe(`${t("date")}: ${fmtDate(Date.now())}`),M,y); y+=8; doc.setTextColor(0);
+  // header
+  doc.setFillColor(31,41,55); doc.rect(M,y,R-M,9,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(255);
+  doc.text(pdfSafe(t("material")),M+20,y+6); doc.text(pdfSafe(t("qty")),R-4,y+6,{align:"right"}); doc.setTextColor(0);
+  y+=9;
+  const RH=14, lines=totalLines(p);
+  if(!lines.length){ doc.setFont("helvetica","normal"); doc.text(pdfSafe(t("nothing")),M+4,y+9); y+=RH; }
+  for(const l of lines){
+    if(y+RH>282){ doc.addPage(); y=20; }
+    drawIcon(doc,l.k,M+4,y+2);
+    doc.setFont("helvetica","normal"); doc.setFontSize(13); doc.setTextColor(0);
+    doc.text(pdfSafe(l.name),M+20,y+8.8);
+    doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text(String(l.q),R-4,y+9.2,{align:"right"});
+    doc.setDrawColor(215); doc.setLineWidth(0.2); doc.line(M,y+RH,R,y+RH);
+    y+=RH;
+  }
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(140); doc.text(`${i} / ${n}`,R,290,{align:"right"}); doc.text(pdfSafe(p.name),M,290); }
+  return doc;
+}
+function fnameOf(p){ return pdfSafe((S.lang==="fr"?"Materiel - ":"Materiale - ")+p.name).replace(/[\\/:*?"<>|]/g,"").trim()+".pdf"; }
+async function savePDF(p){
+  if(!window.jspdf){ toast("PDF…"); return; }
+  const doc=buildPDF(p);
+  if(window.AndroidApp){ // native APK
+    try{ const b64=doc.output("datauristring").split(",")[1]; const ok=AndroidApp.savePdf(b64,fnameOf(p)); toast(ok?t("pdfOk"):t("pdfNo")); }catch(e){ toast(t("pdfNo")); }
+    return;
+  }
+  const blob=doc.output("blob");
+  const fname=fnameOf(p);
+  let dl=null;
+  try{ dl = window.claude && claude.use ? await claude.use("downloads") : null; }catch(e){}
+  if(dl){
+    try{ await dl.save({filename:fname,data:blob}); toast(t("pdfOk")); }
+    catch(e){ if(e && e.code==="declined") return; toast(t("pdfNo")); }
+    return;
+  }
+  // fallback outside the Claude viewer
+  try{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); }
+  catch(e){ toast(t("pdfNo")); }
+}
+
+// Android back button: returns true when handled inside the page
+window.appBack=function(){
+  const L=document.getElementById("layer");
+  if(L.innerHTML){ L.innerHTML=""; return true; }
+  if(view.name!=="home"){ document.getElementById("back").click(); return true; }
+  return false;
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'be.materiale.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId "be.materiale.app"
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv("GITHUB_RUN_NUMBER") ? System.getenv("GITHUB_RUN_NUMBER").toInteger() : 1)
+        versionName "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+    }
+    signingConfigs {
+        release {
+            storeFile file("materiale.keystore")
+            storePassword "materiale"
+            keyAlias "materiale"
+            keyPassword "materiale"
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.core:core:1.13.1' }
