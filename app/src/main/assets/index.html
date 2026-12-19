@@ -68,6 +68,12 @@
   .tag{font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--muted)}
   .lbl.own{cursor:pointer}
   .item.auto .lbl{color:var(--muted)}
+  .refl{display:block;font-size:12px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .catrow{width:100%;text-align:left;background:none}
+  .plusb{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .icpick{width:48px;height:48px;border:1px solid var(--line);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink)}
+  .icpick.on{border:2px solid var(--accent);background:var(--card)}
   .sync{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
 </style>
 </head>
@@ -90,7 +96,7 @@ const T = {
     addRoom:"+ Adaugă cameră", roomName:"Numele camerei", total:"Total", pdf:"Salvează PDF", add:"Adaugă", cancel:"Anulează",
     save:"Salvează", del:"Șterge", rename:"Redenumește", delRoomQ:"Ștergi camera", delProjQ:"Ștergi lucrarea",
     noRooms:"Nicio cameră încă. Adaugă prima cameră.", gDevices:"Prize și întrerupătoare", gFrames:"Rame", gOther:"Alte materiale", gAuto:"Manete și capace", autoNote:"auto",
-    customAdd:"+ Material propriu", frameAdd:"+ Ramă", frameTitle:"Ramă nouă", places:"Locuri", horiz:"Orizontală", vert:"Verticală", exists:"Există deja în listă", customName:"Numele materialului (ex: Doză)", material:"Material", qty:"Buc.",
+    customAdd:"+ Material propriu", catBtn:"🔍 Caută în catalog", unit:"Unitate", setRef:"Referință Cebeo", refSaved:"Referința e salvată pentru toate lucrările", catTitle:"Catalog", catSearch:"Caută (ex: tablou, țăruș, 16A, xvb, wago)", catNone:"Nimic găsit.", catNew:"+ Produs nou în catalog", catNewTitle:"Produs nou", catName:"Nume", catRef:"Referință (ex: 101-66601)", catIcon:"Alege pictograma", gCat:"Din catalog", color:"Culoare", added:"Adăugat", inList:"deja în listă", ref:"Ref.", frameAdd:"+ Ramă", frameTitle:"Ramă nouă", places:"Locuri", horiz:"Orizontală", vert:"Verticală", exists:"Există deja în listă", customName:"Numele materialului (ex: Doză)", material:"Material", qty:"Buc.",
     totalAll:"Materiale", perRoom:"Pe camere", listTitle:"Listă materiale", date:"Data", nothing:"Nimic numărat încă.",
     pdfOk:"PDF salvat", pdfNo:"Salvarea nu e disponibilă aici. Deschide aplicația direct din link.", copy:"Copiază lista", copied:"Listă copiată",
     pieces:"buc.", checkUpd:"Verifică actualizări", checking:"Se verifică…", dup:"Duplică", synced:"Salvat în contul tău", local:"Salvat doar pe acest telefon", items:"bucăți",
@@ -102,7 +108,7 @@ const T = {
     addRoom:"+ Ajouter une pièce", roomName:"Nom de la pièce", total:"Total", pdf:"Enregistrer PDF", add:"Ajouter", cancel:"Annuler",
     save:"Enregistrer", del:"Supprimer", rename:"Renommer", delRoomQ:"Supprimer la pièce", delProjQ:"Supprimer le chantier",
     noRooms:"Aucune pièce. Ajoute la première pièce.", gDevices:"Prises et interrupteurs", gFrames:"Plaques", gOther:"Autre matériel", gAuto:"Manettes et enjoliveurs", autoNote:"auto",
-    customAdd:"+ Matériel perso", frameAdd:"+ Plaque", frameTitle:"Nouvelle plaque", places:"Postes", horiz:"Horizontale", vert:"Verticale", exists:"Déjà dans la liste", customName:"Nom du matériel (ex : Boîte d'encastrement)", material:"Matériel", qty:"Qté",
+    customAdd:"+ Matériel perso", catBtn:"🔍 Chercher dans le catalogue", unit:"Unité", setRef:"Référence Cebeo", refSaved:"Référence enregistrée pour tous les chantiers", catTitle:"Catalogue", catSearch:"Chercher (ex : coffret, piquet, 16A, xvb, wago)", catNone:"Rien trouvé.", catNew:"+ Nouveau produit au catalogue", catNewTitle:"Nouveau produit", catName:"Nom", catRef:"Référence (ex : 101-66601)", catIcon:"Choisir le pictogramme", gCat:"Du catalogue", color:"Couleur", added:"Ajouté", inList:"déjà dans la liste", ref:"Réf.", frameAdd:"+ Plaque", frameTitle:"Nouvelle plaque", places:"Postes", horiz:"Horizontale", vert:"Verticale", exists:"Déjà dans la liste", customName:"Nom du matériel (ex : Boîte d'encastrement)", material:"Matériel", qty:"Qté",
     totalAll:"Matériel", perRoom:"Par pièce", listTitle:"Liste de matériel", date:"Date", nothing:"Rien de compté pour l'instant.",
     pdfOk:"PDF enregistré", pdfNo:"Enregistrement indisponible ici. Ouvre l'application depuis le lien.", copy:"Copier la liste", copied:"Liste copiée",
     pieces:"pcs", checkUpd:"Vérifier les mises à jour", checking:"Vérification…", dup:"Dupliquer", synced:"Enregistré dans ton compte", local:"Enregistré seulement sur ce téléphone", items:"pièces",
@@ -156,6 +162,152 @@ const ITEMS = [
   {k:"rama3",  g:"gFrames",  ro:"Ramă triplă orizontală", fr:"Plaque triple horizontale"},
   {k:"rama4",  g:"gFrames",  ro:"Ramă cu 4 orizontală",  fr:"Plaque 4 postes horizontale"},
 ];
+// ---------- CATALOG (Niko Original, refs Cebeo = refs Niko; {c} = color prefix) ----------
+const COLORS = { white:{code:"101", ro:"Alb", fr:"Blanc"}, cream:{code:"100", ro:"Cream", fr:"Crème"} };
+const CATS = {
+  enj:{ro:"Capace prize",fr:"Enjoliveurs prises"}, man:{ro:"Manete",fr:"Manettes"}, pla:{ro:"Rame",fr:"Plaques"},
+  soc:{ro:"Mecanisme (socluri)",fr:"Socles"}, dat:{ro:"Internet și TV",fr:"Data & TV"}, cpl:{ro:"Aparate complete",fr:"Appareils complets"},
+  tab:{ro:"Tablouri electrice",fr:"Tableaux & coffrets"}, pro:{ro:"Protecție (siguranțe, diferențiale)",fr:"Protection"}, cde:{ro:"Comandă (teleruptor, minuterie…)",fr:"Commande"},
+  ter:{ro:"Împământare",fr:"Mise à la terre"}, cab:{ro:"Cabluri",fr:"Câbles"}, gai:{ro:"Tuburi",fr:"Gaines & tubes"}, boi:{ro:"Doze",fr:"Boîtes"},
+  cnx:{ro:"Conexiuni",fr:"Connexion"}, ecl:{ro:"Iluminat",fr:"Éclairage"}, ext:{ro:"Exterior / etanș",fr:"Extérieur / étanche"}, fix:{ro:"Fixare și diverse",fr:"Fixation & divers"},
+  my:{ro:"Produsele mele",fr:"Mes produits"}
+};
+const CATALOG = [
+  {id:"enj_terre", cat:"enj", fr:"Enjoliveur prise terre 28,5", ro:"Capac priză cu împământare 28,5", ref:"{c}-66601", ic:"encap"},
+  {id:"enj_clapet",cat:"enj", fr:"Enjoliveur prise à clapet", ro:"Capac priză cu clapetă", ref:"{c}-66603", ic:"encapClapet"},
+  {id:"enj_voy",   cat:"enj", fr:"Enjoliveur prise voyant tension", ro:"Capac priză cu indicator tensiune", ref:"{c}-66607", ic:"encapVoy"},
+  {id:"enj_21",    cat:"enj", fr:"Enjoliveur prise sans terre 21", ro:"Capac priză fără împământare 21", ref:"{c}-66501", ic:"encap21"},
+  {id:"man_1",  cat:"man", fr:"Manette simple", ro:"Manetă simplă", ref:"{c}-61105", ic:"man1"},
+  {id:"man_2",  cat:"man", fr:"Manette double", ro:"Manetă dublă", ref:"{c}-61505", ic:"man2"},
+  {id:"man_v1", cat:"man", fr:"Manette avec voyant", ro:"Manetă cu led", ref:"{c}-60005", ic:"manv1"},
+  {id:"man_v2", cat:"man", fr:"Manette double avec voyant", ro:"Manetă dublă cu led", ref:"{c}-61507", ic:"manv2"},
+  {id:"pla_1",  cat:"pla", fr:"Plaque simple", ro:"Ramă simplă", ref:"{c}-76100", ic:"f_1h"},
+  {id:"pla_2h", cat:"pla", fr:"Plaque double horizontale 71", ro:"Ramă dublă orizontală 71", ref:"{c}-76800", ic:"f_2h"},
+  {id:"pla_2v", cat:"pla", fr:"Plaque double verticale 60", ro:"Ramă dublă verticală 60", ref:"{c}-76200", ic:"f_2v"},
+  {id:"pla_3h", cat:"pla", fr:"Plaque triple horizontale 71", ro:"Ramă triplă orizontală 71", ref:"{c}-76700", ic:"f_3h"},
+  {id:"pla_3v", cat:"pla", fr:"Plaque triple verticale 60", ro:"Ramă triplă verticală 60", ref:"{c}-76300", ic:"f_3v"},
+  {id:"pla_4h", cat:"pla", fr:"Plaque quadruple horizontale 71", ro:"Ramă cu 4 orizontală 71", ref:"{c}-76400", ic:"f_4h"},
+  {id:"pla_5h", cat:"pla", fr:"Plaque quintuple horizontale 71", ro:"Ramă cu 5 orizontală 71", ref:"{c}-76005", ic:"f_5h"},
+  {id:"soc_p",   cat:"soc", fr:"Socle prise terre 28,5 (rapide)", ro:"Mecanism priză 28,5 (rapid)", ref:"170-33105", ic:"socP"},
+  {id:"soc_pv",  cat:"soc", fr:"Socle prise terre 28,5 (vis)", ro:"Mecanism priză 28,5 (șuruburi)", ref:"170-33100", ic:"socP"},
+  {id:"soc_p2",  cat:"soc", fr:"Socle prise double horizontale", ro:"Mecanism priză dublă orizontală", ref:"170-38701", ic:"socP2"},
+  {id:"soc_vv",  cat:"soc", fr:"Socle va-et-vient (rapide)", ro:"Mecanism cap-scară (rapid)", ref:"170-01615", ic:"socS"},
+  {id:"soc_vvv", cat:"soc", fr:"Socle va-et-vient (vis)", ro:"Mecanism cap-scară (șuruburi)", ref:"170-01601", ic:"socS"},
+  {id:"soc_vv2", cat:"soc", fr:"Socle va-et-vient double (rapide)", ro:"Mecanism cap-scară dublu (rapid)", ref:"170-02605", ic:"soc2"},
+  {id:"soc_bp",  cat:"soc", fr:"Socle bouton-poussoir (rapide)", ro:"Mecanism buton (rapid)", ref:"170-00005", ic:"socBP"},
+  {id:"soc_bi",  cat:"soc", fr:"Socle bipolaire (rapide)", ro:"Mecanism bipolar (rapid)", ref:"170-01205", ic:"socS"},
+  {id:"dat_rj",   cat:"dat", fr:"Enjoliveur RJ45 simple", ro:"Capac priză RJ45", ref:"{c}-65100", ic:"rj45"},
+  {id:"dat_rjc",  cat:"dat", fr:"Prise RJ45 Cat5e complète", ro:"Priză RJ45 Cat5e completă", ref:"{c}-65251", ic:"rj45"},
+  {id:"dat_rj2",  cat:"dat", fr:"Prise 2x RJ45 Cat5e complète", ro:"Priză 2x RJ45 Cat5e completă", ref:"{c}-65152", ic:"rj2"},
+  {id:"dat_tv",   cat:"dat", fr:"Enjoliveur coax TV", ro:"Capac priză TV coaxial", ref:"{c}-69101", ic:"tv"},
+  {id:"dat_tvrj", cat:"dat", fr:"Enjoliveur TV + RJ45", ro:"Capac TV + RJ45", ref:"{c}-65702", ic:"tvrj"},
+  {id:"dat_cache",cat:"dat", fr:"Cache-trou sortie câble", ro:"Capac orb cu ieșire cablu", ref:"{c}-76001", ic:"cache"},
+  {id:"cpl_p",  cat:"cpl", fr:"Prise complète terre (rapide)", ro:"Priză completă (rapid)", ref:"{c}-66605", ic:"priza"},
+  {id:"cpl_pv", cat:"cpl", fr:"Prise complète terre (vis)", ro:"Priză completă (șuruburi)", ref:"{c}-66600", ic:"priza"},
+  {id:"cpl_i1", cat:"cpl", fr:"Interrupteur unipolaire complet", ro:"Întrerupător simplu complet", ref:"{c}-61100", ic:"intr1"},
+  {id:"cpl_i2", cat:"cpl", fr:"Interrupteur double complet (rapide)", ro:"Întrerupător dublu complet (rapid)", ref:"{c}-65018", ic:"intr2"},
+  {id:"cpl_ti", cat:"cpl", fr:"Interrupteur à tirette complet", ro:"Întrerupător cu șnur complet", ref:"{c}-63600", ic:"tirette"},
+];
+// general products (no brand: set your own Cebeo ref once via the item menu)
+const G=(cat,id,fr,ro,ic,u)=>CATALOG.push({id:"g_"+id,cat,fr,ro,ref:"",ic,u});
+for(const n of [1,2,3,4]) G("tab","cof"+n,`Coffret ${n} rangée${n>1?"s":""}`,`Tablou ${n} ${n>1?"rânduri":"rând"}`,"coffret:"+n);
+G("tab","rail","Rail DIN","Șină DIN","label:DIN");
+G("tab","peigne","Peigne de raccordement","Pieptene (bară legătură)","peigne");
+G("tab","bornier","Bornier terre / neutre","Bornă (baretă) PE / N","label:PE N");
+G("tab","obtur","Obturateur (cache) pour tableau","Capac gol pentru tablou","label:—");
+for(const a of [10,16,20,25,32,40]) G("pro","disj"+a,`Disjoncteur ${a}A 1P+N`,`Siguranță automată ${a}A 1P+N`,"disj:"+a);
+G("pro","disj4p","Disjoncteur 4P 20A","Siguranță automată 4P 20A","disj:4P");
+G("pro","diff30_40","Différentiel 30mA 40A","Diferențial 30mA 40A","diff:30");
+G("pro","diff30_63","Différentiel 30mA 63A","Diferențial 30mA 63A","diff:30");
+G("pro","diff300_40","Différentiel 300mA 40A","Diferențial 300mA 40A","diff:300");
+G("pro","diff300_63","Différentiel 300mA 63A","Diferențial 300mA 63A","diff:300");
+G("pro","parafoudre","Parafoudre","Descărcător supratensiune","bolt");
+G("cde","tl","Télérupteur","Teleruptor (releu bistabil)","label:TL");
+G("cde","min","Minuterie","Automat de scară (minuterie)","label:MIN");
+G("cde","jn","Contacteur jour/nuit","Contactor zi/noapte","label:J/N");
+G("cde","trs","Transformateur sonnette","Transformator sonerie","label:TR");
+G("cde","son","Sonnette / carillon","Sonerie","label:♪");
+G("ter","piquet","Piquet de terre 1,5 m","Țăruș de împământare 1,5 m","piquet");
+G("ter","cu35","Câble cuivre nu 35 mm²","Cablu cupru gol 35 mm²","cable:Cu35","m");
+G("ter","vob16","Câble VOB jaune-vert 16 mm²","Cablu VOB galben-verde 16 mm²","cable:16","m");
+G("ter","barrette","Barrette de mesure de terre","Bornă de măsurare împământare","terre");
+G("ter","collier","Collier de mise à la terre","Colier împământare","label:COL");
+for(const [c,id] of [["VOB 1,5","vob15"],["VOB 2,5","vob25"],["XVB 3G1,5","x3g15"],["XVB 3G2,5","x3g25"],["XVB 5G2,5","x5g25"],["XVB 5G6","x5g6"],["XVB 5G10","x5g10"],["XGB 3G2,5","xgb3g25"],["UTP Cat6","utp"],["Coax TV","coax"]])
+  G("cab",id,`Câble ${c}`,`Cablu ${c}`,"cable:"+c.replace(/^(VOB|XVB|XGB) /,"").replace("UTP Cat6","Cat6").replace("Coax TV","Coax"),"m");
+for(const d of [16,20,25]) G("gai","flex"+d,`Gaine flexible ${d} mm`,`Tub flexibil (copex) ${d} mm`,"gaine:"+d,"m");
+G("gai","rig20","Tube rigide 20 mm","Tub rigid 20 mm","label:Ø20","m");
+G("boi","enc1","Boîte d'encastrement simple","Doză aparat simplă","boite:1");
+G("boi","enc2","Boîte d'encastrement double","Doză aparat dublă","boite:2");
+G("boi","placo","Boîte pour placo","Doză rigips","boite:P");
+G("boi","deriv","Boîte de dérivation encastrée","Doză derivație îngropată","boite:D");
+G("boi","etan","Boîte de dérivation étanche","Doză derivație etanșă","boite:IP");
+for(const n of [2,3,5]) G("cnx","wago"+n,`Borne Wago ${n} entrées`,`Clemă Wago ${n} intrări`,"wago:"+n);
+G("cnx","domino","Domino (barrette de connexion)","Regletă (domino)","label:▯▯▯");
+G("ecl","spot","Spot LED encastré","Spot LED încastrat","spot");
+G("ecl","douille","Douille E27","Dulie E27","douille");
+G("ecl","plaf","Plafonnier LED","Plafonieră LED","lampe");
+G("ecl","applique","Applique extérieure","Aplică exterior","lampe");
+G("ecl","detect","Détecteur de mouvement","Senzor de mișcare","detect");
+G("ext","prise_ip","Prise étanche IP55","Priză etanșă IP55","label:IP55");
+G("ext","inter_ip","Interrupteur étanche IP55","Întrerupător etanș IP55","label:IP b");
+G("fix","attache","Colliers de serrage","Coliere (bride)","label:≈");
+G("fix","chev","Chevilles","Dibluri","label:CH");
+G("fix","ruban","Ruban isolant","Bandă izolantă","label:RUB");
+// pictograms the user can pick for own products
+const PICK_ICONS = ["coffret:2","coffret:4","disj:16","diff:30","bolt","piquet","terre","cable:3G2,5","gaine:20","boite:1","boite:2","boite:D","wago:3","spot","douille","lampe","detect","peigne","label:TL","encap","encapClapet","encapVoy","encap21","priza","man1","man2","manv1","manv2","intr1","intr2","socP","socP2","socS","soc2","socBP","rj45","rj2","tv","tvrj","cache","tirette","f_1h","f_2h","f_2v","f_3h","f_3v","f_4h"];
+const T_ = (txt,sz=10)=>`<text x="13" y="${13+sz*0.35}" text-anchor="middle" font-size="${sz}" font-weight="700" fill="currentColor">${txt}</text>`;
+const CAT_ICON = {
+  encap: `<svg class="ic" viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="10" fill="currentColor" opacity=".2"/><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="currentColor"/><circle cx="16.5" cy="13" r="1.6" fill="currentColor"/></svg>`,
+  encapClapet: `<svg class="ic" viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="14" r="9" fill="currentColor" opacity=".2"/><circle cx="13" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.8" cy="14" r="1.5" fill="currentColor"/><circle cx="16.2" cy="14" r="1.5" fill="currentColor"/><line x1="5" y1="3" x2="21" y2="3" stroke="currentColor" stroke-width="2.5"/></svg>`,
+  encapVoy: `<svg class="ic" viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="10" fill="currentColor" opacity=".2"/><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="currentColor"/><circle cx="16.5" cy="13" r="1.6" fill="currentColor"/><circle cx="21" cy="21" r="3" fill="#f59e0b"/></svg>`,
+  encap21: `<svg class="ic" viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="10" fill="currentColor" opacity=".2"/><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="10" r="1.5" fill="currentColor"/><circle cx="16.5" cy="10" r="1.5" fill="currentColor"/><text x="13" y="20" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor">21</text></svg>`,
+  socP:  sq(`<rect x="3" y="3" width="20" height="20" fill="currentColor" opacity=".15"/><circle cx="13" cy="13" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10.5" cy="13" r="1.2" fill="currentColor"/><circle cx="15.5" cy="13" r="1.2" fill="currentColor"/>`),
+  socP2: sq(`<rect x="3" y="3" width="32" height="16" fill="currentColor" opacity=".15"/><circle cx="11" cy="11" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="27" cy="11" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/>`,34,18),
+  socS:  sq(`<rect x="3" y="3" width="20" height="20" fill="currentColor" opacity=".15"/><rect x="10" y="7" width="6" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>`),
+  soc2:  sq(`<rect x="3" y="3" width="20" height="20" fill="currentColor" opacity=".15"/><rect x="6.5" y="7" width="5" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="14.5" y="7" width="5" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>`),
+  socBP: sq(`<rect x="3" y="3" width="20" height="20" fill="currentColor" opacity=".15"/><circle cx="13" cy="13" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>`),
+  rj2:   sq(T_("2Rj",8.5)),
+  tvrj:  sq(`<text x="13" y="11.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor">CT</text><text x="13" y="20" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor">Rj</text>`),
+  cache: sq(`<rect x="9" y="17" width="8" height="3" rx="1" fill="currentColor"/>`),
+  tirette: sq(`<line x1="13" y1="4" x2="13" y2="17" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="19.5" r="2.5" fill="currentColor"/>`),
+};
+function svgW(w,h,inner){ return `<svg class="ic" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${inner}</svg>`; }
+const ST='fill="none" stroke="currentColor" stroke-width="2"';
+function txt(x,y,t,sz){ return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="700" fill="currentColor">${esc(t)}</text>`; }
+function paramIcon(type,arg){
+  switch(type){
+    case "coffret": { const n=+arg||1, h=8+n*6; let l=""; for(let i=0;i<n;i++) l+=`<rect x="7" y="${5+i*6}" width="14" height="3.4" fill="currentColor" opacity=".55"/>`; return svgW(28,h+4,`<rect x="2" y="2" width="24" height="${h}" rx="2" ${ST}/>${l}`); }
+    case "disj": return svgW(26,30,`<rect x="6" y="2" width="14" height="26" rx="2" ${ST}/><rect x="10" y="6" width="6" height="7" rx="1" fill="currentColor"/>${txt(13,23,arg,String(arg).length>2?6:7.5)}`);
+    case "diff": return svgW(30,30,`<rect x="2" y="2" width="26" height="26" rx="2" ${ST}/><rect x="6" y="6" width="5" height="7" rx="1" fill="currentColor"/><circle cx="21" cy="9.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="21" y="11.5" text-anchor="middle" font-size="5" font-weight="700" fill="currentColor">T</text>${txt(15,24,arg+"mA",7)}`);
+    case "cable": return svgW(36,26,`<path d="M3 9 C9 1, 15 17, 21 9 S 33 1, 34 9" ${ST}/>${txt(18,23,arg,String(arg).length>4?7:8)}`);
+    case "gaine": { let r=""; for(let x=4;x<32;x+=4) r+=`<line x1="${x}" y1="5" x2="${x}" y2="15" stroke="currentColor" stroke-width="1.4"/>`; return svgW(36,26,`<rect x="2" y="5" width="32" height="10" rx="5" ${ST}/>${r}${txt(18,24,"Ø"+arg,7)}`); }
+    case "boite": { if(arg==="2") return svgW(36,22,`<circle cx="11" cy="11" r="8" ${ST}/><circle cx="25" cy="11" r="8" ${ST}/>`);
+      return svgW(26,26,`<circle cx="13" cy="13" r="10" ${ST}/>${arg==="1"?`<circle cx="13" cy="13" r="3" fill="currentColor" opacity=".4"/>`:txt(13,16.5,arg,arg.length>1?7.5:9)}`); }
+    case "wago": { let l=""; const n=+arg; const w=(26-4)/n; for(let i=0;i<n;i++) l+=`<rect x="${3+i*w+0.8}" y="4" width="${w-1.6}" height="6" rx="1" fill="#f59e0b"/>`; return svgW(28,20,`<rect x="2" y="3" width="24" height="14" rx="2" ${ST}/>${l}`); }
+    case "label": return sq(txt(13,13+(String(arg).length>3?2.3:3.2),arg,String(arg).length>4?6:String(arg).length>3?7:8.5));
+  }
+  return "";
+}
+Object.assign(CAT_ICON,{
+  peigne: svgW(30,22,`<line x1="3" y1="5" x2="27" y2="5" stroke="currentColor" stroke-width="3"/>${[5,10,15,20,25].map(x=>`<line x1="${x}" y1="5" x2="${x}" y2="18" stroke="currentColor" stroke-width="2"/>`).join("")}`),
+  bolt: sq(`<path d="M14 4 L8 14 H13 L11 22 L18 11 H13 Z" fill="#f59e0b" stroke="currentColor" stroke-width="1"/>`),
+  piquet: svgW(26,30,`<line x1="13" y1="2" x2="13" y2="18" stroke="currentColor" stroke-width="2.5"/><line x1="4" y1="18" x2="22" y2="18" stroke="currentColor" stroke-width="2"/><line x1="7.5" y1="22.5" x2="18.5" y2="22.5" stroke="currentColor" stroke-width="2"/><line x1="11" y1="27" x2="15" y2="27" stroke="currentColor" stroke-width="2"/>`),
+  terre: sq(`<line x1="13" y1="5" x2="13" y2="12" stroke="currentColor" stroke-width="2"/><line x1="6" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2"/><line x1="8.5" y1="16" x2="17.5" y2="16" stroke="currentColor" stroke-width="2"/><line x1="11" y1="20" x2="15" y2="20" stroke="currentColor" stroke-width="2"/>`),
+  spot: svgW(26,26,`<circle cx="13" cy="13" r="9" ${ST}/><circle cx="13" cy="13" r="4.5" fill="#f59e0b"/>`),
+  douille: svgW(26,28,`<rect x="8" y="2" width="10" height="8" rx="1" ${ST}/><path d="M9 10 V20 a4 4 0 0 0 8 0 V10" ${ST}/>`),
+  lampe: svgW(26,26,`<circle cx="13" cy="13" r="10" ${ST}/><line x1="6" y1="6" x2="20" y2="20" stroke="currentColor" stroke-width="2"/><line x1="20" y1="6" x2="6" y2="20" stroke="currentColor" stroke-width="2"/>`),
+  detect: svgW(28,26,`<circle cx="7" cy="13" r="4" fill="currentColor"/><path d="M13 7 a8 8 0 0 1 0 12" ${ST}/><path d="M18 4 a12 12 0 0 1 0 18" ${ST}/>`),
+});
+function catIconSvg(ic){
+  const m=/^f_(\d)([hv])$/.exec(ic); if(m) return frameSvg(+m[1],m[2]);
+  const pm=/^(\w+):(.+)$/.exec(ic); if(pm) return paramIcon(pm[1],pm[2]);
+  return CAT_ICON[ic]||ICON[ic]||"";
+}
+function normTxt(x){ return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function catAll(){ return CATALOG.concat((S.myCat||[]).map(c=>({...c,cat:"my"}))); }
+function catById(id){ return catAll().find(c=>c.id===id); }
+function refOf(c,p){ const o=(S.refs||{})[c.id]; if(o!=null) return o; return c.ref ? c.ref.replace("{c}",COLORS[(p&&p.color)||"white"].code) : ""; }
+
 const AUTO = Object.fromEntries(ITEMS.filter(i=>i.from).map(i=>[i.k,i.from]));
 // effective quantity in a room: auto items = source count + manual correction
 function eff(r,k){
@@ -233,8 +385,9 @@ async function flush(){
 // ---------- helpers ----------
 function itemsOf(p){ return ITEMS.map(i=>({k:i.k,g:i.g,name:i[S.lang],auto:!!i.from}))
   .concat((p.frames||[]).map(f=>({k:f.id,g:"gFrames",name:frameName(f.n,f.o,S.lang),frame:f})))
+  .concat((p.cat||[]).map(id=>{ const c=catById(id); return c?{k:"k_"+id,g:"gCat",name:c[S.lang]||c.fr||c.ro,catItem:c,ref:refOf(c,p),u:c.u}:null; }).filter(Boolean))
   .concat((p.custom||[]).map(c=>({k:c.id,g:"gOther",name:c.name,custom:true}))); }
-function iconFor(i){ return i.frame?frameSvg(i.frame.n,i.frame.o):(ICON[i.k]||""); }
+function iconFor(i){ return i.catItem?catIconSvg(i.catItem.ic):i.frame?frameSvg(i.frame.n,i.frame.o):(ICON[i.k]||""); }
 function roomKeys(r){ return [...new Set(Object.keys(r.counts||{}).concat(Object.keys(AUTO)))]; }
 function roomTotal(r){ return roomKeys(r).reduce((a,k)=>a+eff(r,k),0); }
 function totals(p){
@@ -278,6 +431,64 @@ function menu(options){
   (m,close)=>{ m.querySelector("#c").onclick=close; m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{close();options[+b.dataset.i].fn();}); });
 }
 
+function catalogModal(p,roomId){
+  let q="";
+  modal(`<h3>${t("catTitle")} <span class="muted" style="font-weight:400">· Niko: ${COLORS[p.color||"white"][S.lang]}</span></h3>
+    <input class="field" id="cq" placeholder="${esc(t("catSearch"))}" autocomplete="off">
+    <div id="clist" style="max-height:52vh;overflow:auto;margin:4px 0 10px"></div>
+    <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" id="cnew">${t("catNew")}</button><button class="btn ghost" id="c">${t("cancel")}</button></div>`,
+  (m,close)=>{
+    const list=m.querySelector("#clist");
+    const draw=()=>{
+      const nq=normTxt(q).trim().split(/\s+/).filter(Boolean);
+      let items=catAll().filter(c=>{ const hay=normTxt([c.fr,c.ro,refOf(c,p),CATS[c.cat].fr,CATS[c.cat].ro].join(" ")); return nq.every(w=>hay.includes(w)); });
+      if(!items.length){ list.innerHTML=`<div class="empty">${t("catNone")}</div>`; return; }
+      let h="", last=null;
+      for(const c of items){
+        if(c.cat!==last){ h+=`<div class="group-t">${esc(CATS[c.cat][S.lang])}</div>`; last=c.cat; }
+        const has=(p.cat||[]).includes(c.id);
+        h+=`<button class="item catrow" data-cid="${c.id}"><span class="icw">${catIconSvg(c.ic)}</span><span class="lbl">${esc(c[S.lang]||c.fr||c.ro)}<span class="refl">${esc(refOf(c,p))}${has?" · "+t("inList"):""}</span></span><span class="plusb">${has?"✓":"+"}</span></button>`;
+      }
+      list.innerHTML=h;
+      list.querySelectorAll("[data-cid]").forEach(b=>b.onclick=()=>{
+        const id=b.dataset.cid; p.cat=p.cat||[];
+        const r=p.rooms.find(x=>x.id===roomId); r.counts=r.counts||{};
+        if(!p.cat.includes(id)) p.cat.push(id);
+        r.counts["k_"+id]=(+r.counts["k_"+id]||0)+1;
+        persist(); close(); render(); toast(t("added")+": "+(catById(id)[S.lang]||catById(id).fr));
+        setTimeout(()=>{ const el=app.querySelector(`input[data-k="k_${id}"]`); if(el) el.scrollIntoView({block:"center",behavior:"smooth"}); },60);
+      });
+    };
+    const inp=m.querySelector("#cq"); inp.addEventListener("input",()=>{ q=inp.value; draw(); });
+    m.querySelector("#c").onclick=close;
+    m.querySelector("#cnew").onclick=()=>{ close(); newProductModal(p,roomId); };
+    draw();
+  });
+}
+function newProductModal(p,roomId){
+  let ic="encap";
+  modal(`<h3>${t("catNewTitle")}</h3>
+    <input class="field" id="nn" placeholder="${esc(t("catName"))}">
+    <input class="field" id="nr" placeholder="${esc(t("catRef"))}">
+    <div class="row" style="gap:8px;margin:6px 0"><span class="muted">${t("unit")}:</span><button class="chip on" data-u="">${t("pieces")}</button><button class="chip" data-u="m">m</button></div>
+    <div class="muted" style="margin:8px 0 4px">${t("catIcon")}</div>
+    <div id="icg" style="display:flex;flex-wrap:wrap;gap:6px;max-height:30vh;overflow:auto"></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" id="c">${t("cancel")}</button><button class="btn primary" style="flex:1" id="o">${t("save")}</button></div>`,
+  (m,close)=>{
+    let un=""; m.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{ un=b.dataset.u; m.querySelectorAll("[data-u]").forEach(x=>x.classList.toggle("on",x===b)); });
+    const g=m.querySelector("#icg");
+    const draw=()=>{ g.innerHTML=PICK_ICONS.map(k=>`<button class="icpick${k===ic?" on":""}" data-ic="${k}">${catIconSvg(k)}</button>`).join("");
+      g.querySelectorAll("[data-ic]").forEach(b=>b.onclick=()=>{ ic=b.dataset.ic; draw(); }); };
+    draw();
+    m.querySelector("#c").onclick=close;
+    m.querySelector("#o").onclick=()=>{
+      const name=m.querySelector("#nn").value.trim(); if(!name){ m.querySelector("#nn").focus(); return; }
+      const ref=m.querySelector("#nr").value.trim();
+      const c={id:"my_"+uid(), fr:name, ro:name, ref, ic, u:un||undefined};
+      S.myCat=S.myCat||[]; S.myCat.push(c); persist(); close(); catalogModal(p,roomId);
+    };
+  });
+}
 function frameBuilder(p){
   let n=3, o="v";
   modal(`<h3>${t("frameTitle")}</h3>
@@ -362,6 +573,7 @@ function renderProject(){
   const p=proj(), its=itemsOf(p);
   if(openRoom===null && p.rooms.length) openRoom=p.rooms[p.rooms.length-1].id;
   let h="";
+  h+=`<div class="row" style="gap:8px;margin:0 0 12px"><span class="muted">${t("color")}:</span>${Object.entries(COLORS).map(([k,c])=>`<button class="chip${(p.color||"white")===k?" on":""}" data-color="${k}">${c[S.lang]}</button>`).join("")}</div>`;
   if(!p.rooms.length) h+=`<div class="card empty">${t("noRooms")}</div>`;
   for(const r of p.rooms){
     const isOpen=openRoom===r.id;
@@ -371,8 +583,9 @@ function renderProject(){
       let lastG=null;
       for(const i of its){
         if(i.g!==lastG){ h+=`<div class="group-t">${t(i.g)}</div>`; lastG=i.g; }
-        h+=`<div class="item${i.auto?" auto":""}"><span class="icw">${iconFor(i)}</span><span class="lbl${(i.frame||i.custom)?" own":""}" ${(i.frame||i.custom)?`data-own="${i.k}"`:""}>${esc(i.name)}${(i.frame||i.custom)?' <span class="tag">⋯</span>':""}${i.auto?` <span class="tag">${t("autoNote")}</span>`:""}</span>${stepperHTML(r.id,i.k,eff(r,i.k))}</div>`;
+        h+=`<div class="item${i.auto?" auto":""}"><span class="icw">${iconFor(i)}</span><span class="lbl${(i.frame||i.custom||i.catItem)?" own":""}" ${(i.frame||i.custom||i.catItem)?`data-own="${i.k}"`:""}>${esc(i.name)}${i.ref?`<span class="refl">${esc(i.ref)}</span>`:""}${i.u?` <span class="tag">${i.u}</span>`:""}${(i.frame||i.custom||i.catItem)?' <span class="tag">⋯</span>':""}${i.auto?` <span class="tag">${t("autoNote")}</span>`:""}</span>${stepperHTML(r.id,i.k,eff(r,i.k))}</div>`;
       }
+      h+=`<button class="btn block primary" style="margin-top:12px" id="openCat" data-room="${r.id}">${t("catBtn")}</button>`;
       h+=`<div class="row" style="margin-top:10px;gap:8px"><button class="btn mini ghost" id="addFrame">${t("frameAdd")}</button><button class="btn mini ghost" id="addCustom">${t("customAdd")}</button></div>`;
     }
     h+=`</div>`;
@@ -387,19 +600,23 @@ function renderProject(){
   });
   document.getElementById("tot").onclick=()=>{ view={name:"total",pid:p.id}; render(); window.scrollTo(0,0); };
   const ac=document.getElementById("addCustom");
+  const oc=document.getElementById("openCat");
+  if(oc) oc.onclick=()=>catalogModal(p,oc.dataset.room);
   const af=document.getElementById("addFrame");
   if(af) af.onclick=()=>frameBuilder(p);
   app.querySelectorAll("[data-own]").forEach(el=>el.onclick=()=>{
     const k=el.dataset.own, it=itemsOf(p).find(x=>x.k===k);
     const opts=[];
+    if(it.catItem) opts.push({label:t("setRef"),fn:()=>askText(t("setRef"),t("catRef"),it.ref||"",null,v=>{ S.refs=S.refs||{}; S.refs[it.catItem.id]=v; persist(); render(); toast(t("refSaved")); })});
     if(it.custom) opts.push({label:t("rename"),fn:()=>askText(t("rename"),t("customName"),it.name,null,v=>{ p.custom.find(c=>c.id===k).name=v; persist(); render(); })});
     opts.push({label:t("del"),danger:true,fn:()=>askConfirm(t("del")+" „"+it.name+"”",()=>{
-      p.custom=(p.custom||[]).filter(c=>c.id!==k); p.frames=(p.frames||[]).filter(f=>f.id!==k);
+      p.custom=(p.custom||[]).filter(c=>c.id!==k); p.frames=(p.frames||[]).filter(f=>f.id!==k); p.cat=(p.cat||[]).filter(id=>"k_"+id!==k);
       for(const r of p.rooms) if(r.counts) delete r.counts[k];
       persist(); render(); })});
     menu(opts);
   });
   if(ac) ac.onclick=()=>askText(t("customAdd").replace("+ ",""), t("customName"), "", null, name=>{ p.custom=p.custom||[]; p.custom.push({id:"c_"+uid(),name}); persist(); render(); });
+  app.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{ p.color=b.dataset.color; persist(); render(); });
   app.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{ openRoom = openRoom===b.dataset.toggle?"":b.dataset.toggle; render(); });
   app.querySelectorAll("[data-rmore]").forEach(b=>b.onclick=()=>{
     const r=p.rooms.find(x=>x.id===b.dataset.rmore);
@@ -432,7 +649,7 @@ function renderProject(){
 
 function totalLines(p){
   const tot=totals(p);
-  return itemsOf(p).filter(i=>tot[i.k]).map(i=>({k:i.k,name:i.name,q:tot[i.k],frame:i.frame}));
+  return itemsOf(p).filter(i=>tot[i.k]).map(i=>({k:i.k,name:i.name,q:tot[i.k],frame:i.frame,catItem:i.catItem,ref:i.ref,u:i.u}));
 }
 function roomLines(p,r){ return itemsOf(p).filter(i=>eff(r,i.k)).map(i=>({name:i.name,q:eff(r,i.k)})); }
 
@@ -441,8 +658,8 @@ function renderTotal(){
   let h=`<div class="card"><div class="group-t" style="margin-top:0">${t("totalAll")}</div>`;
   if(!lines.length) h+=`<div class="empty">${t("nothing")}</div>`;
   else{
-    h+=`<table>`+lines.map(l=>`<tr><td><span class="icw">${iconFor(l)}</span>${esc(l.name)}</td><td class="q">${l.q}</td></tr>`).join("")+
-      `<tr class="sum"><td>${t("total")}</td><td class="q">${lines.reduce((a,l)=>a+l.q,0)}</td></tr></table>`;
+    h+=`<table>`+lines.map(l=>`<tr><td><span class="icw">${iconFor(l)}</span>${esc(l.name)}${l.ref?`<span class="refl">${esc(l.ref)}</span>`:""}</td><td class="q">${l.q}${l.u?" "+l.u:""}</td></tr>`).join("")+
+      `<tr class="sum"><td>${t("total")} (${t("pieces")})</td><td class="q">${lines.filter(l=>!l.u).reduce((a,l)=>a+l.q,0)}</td></tr></table>`;
   }
   h+=`</div>`;
   app.innerHTML=h;
@@ -456,7 +673,7 @@ function renderTotal(){
 
 function textList(p){
   let s=`${t("listTitle")} – ${p.name}\n${t("date")}: ${fmtDate(Date.now())}\n\n${t("totalAll").toUpperCase()}\n`;
-  for(const l of totalLines(p)) s+=`${l.q} × ${l.name}\n`;
+  for(const l of totalLines(p)) s+=`${l.q}${l.u?" "+l.u:""} × ${l.name}${l.ref?" ("+l.ref+")":""}\n`;
   return s;
 }
 
@@ -469,6 +686,48 @@ function drawFrame(doc,n,o,x,y){ // centered in 10x10 cell, may extend to 14 mm 
   const c=Math.min(4.5,13/n), L=c*n, w=o==="v"?c:L, h=o==="v"?L:c;
   const bx=x+5-w/2, by=y+5-h/2; doc.rect(bx,by,w,h);
   for(let i=1;i<n;i++){ const d=c*i; if(o==="v") doc.line(bx,by+d,bx+w,by+d); else doc.line(bx+d,by,bx+d,by+h); }
+}
+function drawCatIcon(doc,ic,x,y){
+  const m=/^f_(\d)([hv])$/.exec(ic); if(m){ doc.setDrawColor(0); doc.setLineWidth(0.45); drawFrame(doc,+m[1],m[2],x,y); return; }
+  doc.setDrawColor(0); doc.setLineWidth(0.45); doc.setTextColor(0);
+  const cx=x+5, cy=y+5, sock=(fill)=>{ doc.setFillColor(215); doc.circle(cx,cy,3.8,"FD"); doc.setFillColor(0); doc.circle(cx-1.4,cy,0.6,"F"); doc.circle(cx+1.4,cy,0.6,"F"); };
+  const base=()=>{ doc.setFillColor(232); doc.rect(x+1,y+1,8,8,"FD"); };
+  switch(ic){
+    case "encap": sock(); break;
+    case "encapClapet": sock(); doc.setLineWidth(0.9); doc.line(x+1.5,y+0.6,x+8.5,y+0.6); break;
+    case "encapVoy": sock(); doc.setFillColor(245,158,11); doc.circle(x+8.6,y+8.6,1.1,"F"); break;
+    case "encap21": doc.setFillColor(215); doc.circle(cx,cy,3.8,"FD"); doc.setFillColor(0); doc.circle(cx-1.4,cy-1,0.55,"F"); doc.circle(cx+1.4,cy-1,0.55,"F"); doc.setFont("helvetica","bold"); doc.setFontSize(5.5); doc.text("21",cx,cy+2.4,{align:"center"}); break;
+    case "socP": base(); doc.circle(cx,cy,2.4); doc.setFillColor(0); doc.circle(cx-1,cy,0.45,"F"); doc.circle(cx+1,cy,0.45,"F"); break;
+    case "socP2": doc.setFillColor(232); doc.rect(x-1.5,y+2,13,6,"FD"); doc.circle(x+1.8,y+5,2); doc.circle(x+8.2,y+5,2); break;
+    case "socS": base(); doc.roundedRect(x+3.8,y+2.6,2.4,4.8,0.4,0.4); break;
+    case "soc2": base(); doc.roundedRect(x+2.4,y+2.6,2,4.8,0.4,0.4); doc.roundedRect(x+5.6,y+2.6,2,4.8,0.4,0.4); break;
+    case "socBP": base(); doc.circle(cx,cy,1.8); break;
+    case "rj2": doc.rect(x+1,y+1,8,8); doc.setFont("helvetica","bold"); doc.setFontSize(6.5); doc.text("2Rj",cx,cy+1.2,{align:"center"}); break;
+    case "tvrj": doc.rect(x+1,y+1,8,8); doc.setFont("helvetica","bold"); doc.setFontSize(5.5); doc.text("CT",cx,cy-0.6,{align:"center"}); doc.text("Rj",cx,cy+2.8,{align:"center"}); break;
+    case "cache": doc.rect(x+1,y+1,8,8); doc.setFillColor(0); doc.rect(x+3.5,y+6.4,3,1.1,"F"); break;
+    case "tirette": doc.rect(x+1,y+1,8,8); doc.line(cx,y+2,cx,y+6.5); doc.setFillColor(0); doc.circle(cx,y+7.3,0.9,"F"); break;
+    case "peigne": doc.setLineWidth(0.9); doc.line(x,y+2.5,x+10,y+2.5); doc.setLineWidth(0.5); for(const f of [1,3.5,6,8.5]) doc.line(x+f,y+2.5,x+f,y+8); break;
+    case "bolt": doc.rect(x+1,y+1,8,8); doc.setFillColor(245,158,11); doc.triangle(x+5.8,y+1.8,x+3,y+5.6,x+5.4,y+5.6,"F"); doc.triangle(x+4.6,y+8.4,x+7.4,y+4.4,x+5,y+4.4,"F"); break;
+    case "piquet": doc.setLineWidth(0.8); doc.line(cx,y-0.5,cx,y+6); doc.setLineWidth(0.5); doc.line(x+1.5,y+6,x+8.5,y+6); doc.line(x+3,y+7.8,x+7,y+7.8); doc.line(x+4.2,y+9.6,x+5.8,y+9.6); break;
+    case "terre": doc.rect(x+1,y+1,8,8); doc.line(cx,y+2.2,cx,y+4.7); doc.line(x+2.6,y+4.7,x+7.4,y+4.7); doc.line(x+3.5,y+6.2,x+6.5,y+6.2); doc.line(x+4.4,y+7.7,x+5.6,y+7.7); break;
+    case "spot": doc.circle(cx,cy,3.8); doc.setFillColor(245,158,11); doc.circle(cx,cy,1.9,"F"); break;
+    case "douille": doc.rect(x+3.2,y+0.8,3.6,3); doc.roundedRect(x+3.5,y+3.8,3,5.4,1.3,1.3); break;
+    case "lampe": doc.circle(cx,cy,3.8); doc.line(cx-2.7,cy-2.7,cx+2.7,cy+2.7); doc.line(cx+2.7,cy-2.7,cx-2.7,cy+2.7); break;
+    case "detect": doc.setFillColor(0); doc.circle(x+2.6,cy,1.4,"F"); doc.circle(x+4.6,cy,2.4,"S"); doc.circle(x+4.6,cy,4.2,"S"); doc.setFillColor(255); doc.setDrawColor(255); doc.rect(x-0.5,y-0.5,5,11,"F"); doc.setDrawColor(0); doc.setFillColor(0); doc.circle(x+2.6,cy,1.4,"F"); break;
+    default: {
+      const pm=/^(\w+):(.+)$/.exec(ic);
+      if(!pm){ drawIcon(doc,ic,x,y); break; }
+      const [_,type,arg]=pm; const lab=(t,sz,yy)=>{ doc.setFont("helvetica","bold"); doc.setFontSize(sz); doc.text(pdfSafe(t),cx,yy,{align:"center"}); };
+      if(type==="coffret"){ const n=+arg, h=2.5+n*1.9, by=cy-h/2; doc.roundedRect(x+1,by,8,h,0.5,0.5); doc.setFillColor(140); for(let i=0;i<n;i++) doc.rect(x+2.8,by+1.2+i*1.9,4.4,1,"F"); }
+      else if(type==="disj"){ doc.roundedRect(x+2.6,y+0.3,4.8,9.4,0.5,0.5); doc.setFillColor(0); doc.rect(x+4,y+1.6,2,2.4,"F"); lab(arg,String(arg).length>2?4.5:5.5,y+8.2); }
+      else if(type==="diff"){ doc.roundedRect(x+0.6,y+0.6,8.8,8.8,0.5,0.5); doc.setFillColor(0); doc.rect(x+1.9,y+1.8,1.7,2.4,"F"); doc.circle(x+7,y+3,1); lab(arg+"mA",4.6,y+8); }
+      else if(type==="cable"){ doc.setLineWidth(0.6); doc.lines([[1.6,-2.4,3.4,2.4,5,0],[1.6,-2.4,3.4,2.4,5,0]],x,y+3.6); lab(arg,String(arg).length>4?4.6:5.4,y+8.6); }
+      else if(type==="gaine"){ doc.roundedRect(x,y+1.6,10,3.4,1.7,1.7); for(let f=1.4;f<10;f+=1.4) doc.line(x+f,y+1.6,x+f,y+5); lab("O"+arg,5,y+8.8); }
+      else if(type==="boite"){ if(arg==="2"){ doc.circle(x+2.6,cy,2.6); doc.circle(x+7.4,cy,2.6); } else { doc.circle(cx,cy,3.8); if(arg==="1"){ doc.setFillColor(170); doc.circle(cx,cy,1.1,"F"); } else lab(arg,arg.length>1?5:6.5,cy+1.6); } }
+      else if(type==="wago"){ const n=+arg; doc.roundedRect(x+0.6,y+2.4,8.8,5.2,0.5,0.5); doc.setFillColor(245,158,11); const w=8.8/n; for(let i=0;i<n;i++) doc.rect(x+0.6+i*w+0.3,y+3,w-0.6,2,"F"); }
+      else { doc.rect(x+1,y+1,8,8); lab(arg,String(arg).length>4?4.2:String(arg).length>3?5:6,cy+1.5); }
+    }
+  }
 }
 function drawIcon(doc,k,x,y){ // x,y = top-left of a 10x10 mm cell
   doc.setDrawColor(0); doc.setLineWidth(0.45); doc.setTextColor(0);
@@ -504,16 +763,19 @@ function buildPDF(p){
   // header
   doc.setFillColor(31,41,55); doc.rect(M,y,R-M,9,"F");
   doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(255);
-  doc.text(pdfSafe(t("material")),M+20,y+6); doc.text(pdfSafe(t("qty")),R-4,y+6,{align:"right"}); doc.setTextColor(0);
+  const lines0=totalLines(p), hasRef=lines0.some(l=>l.ref), RX=R-52;
+  doc.text(pdfSafe(t("material")),M+20,y+6); if(hasRef) doc.text(pdfSafe(t("ref")),RX,y+6); doc.text(pdfSafe(t("qty")),R-4,y+6,{align:"right"}); doc.setTextColor(0);
   y+=9;
   const RH=14, lines=totalLines(p);
   if(!lines.length){ doc.setFont("helvetica","normal"); doc.text(pdfSafe(t("nothing")),M+4,y+9); y+=RH; }
   for(const l of lines){
     if(y+RH>282){ doc.addPage(); y=20; }
-    drawIcon(doc,l.k,M+4,y+2);
-    doc.setFont("helvetica","normal"); doc.setFontSize(13); doc.setTextColor(0);
-    doc.text(pdfSafe(l.name),M+20,y+8.8);
-    doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text(String(l.q),R-4,y+9.2,{align:"right"});
+    if(l.catItem) drawCatIcon(doc,l.catItem.ic,M+4,y+2); else drawIcon(doc,l.k,M+4,y+2);
+    doc.setFont("helvetica","normal"); doc.setFontSize(hasRef?11.5:13); doc.setTextColor(0);
+    const maxW=(hasRef?RX-4:R-20)-(M+20); let nm=pdfSafe(l.name); while(doc.getTextWidth(nm)>maxW && nm.length>4) nm=nm.slice(0,-2)+"…";
+    doc.text(nm,M+20,y+8.8);
+    if(l.ref){ doc.setFont("courier","bold"); doc.setFontSize(10.5); doc.text(l.ref,RX,y+8.8); }
+    doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text(String(l.q)+(l.u?" "+l.u:""),R-4,y+9.2,{align:"right"});
     doc.setDrawColor(215); doc.setLineWidth(0.2); doc.line(M,y+RH,R,y+RH);
     y+=RH;
   }
